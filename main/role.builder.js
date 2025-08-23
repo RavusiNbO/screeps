@@ -1,3 +1,6 @@
+
+var creepModules = require("creep.modules")
+
 var roleBuilder = {
 
     /** @param {Creep} creep **/
@@ -10,6 +13,7 @@ var roleBuilder = {
 	    if(!creep.memory.building && creep.store.getFreeCapacity() == 0) {
 	        creep.memory.building = true;
 	        creep.say('🚧 build');
+			creepModules.clearSource(creep);
 	    }
 
 	    if(creep.memory.building) {
@@ -20,12 +24,14 @@ var roleBuilder = {
                 }
             }
 	    }
-	    else {
-	        var sources = creep.room.find(FIND_SOURCES);
-            if(creep.harvest(sources[0]) == ERR_NOT_IN_RANGE) {
-                creep.moveTo(sources[0], {visualizePathStyle: {stroke: '#ffaa00'}});
+		else{
+			if(!creep.memory.source) {
+                creepModules.findSource(creep);
             }
-	    }
+			else {
+                creepModules.harvest(creep);
+            }
+		}
 	}
 };
 

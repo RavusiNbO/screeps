@@ -1,11 +1,22 @@
+creepModules = require("creep.modules")
+
 var roleHarvester = {
 
     /** @param {Creep} creep **/
     run: function(creep) {
-	    if(creep.store.getFreeCapacity() > 0) {
-            var sources = creep.room.find(FIND_SOURCES);
-            if(creep.harvest(sources[1]) == ERR_NOT_IN_RANGE) {
-                creep.moveTo(sources[1], {visualizePathStyle: {stroke: '#ffaa00'}});
+	    if(!creep.memory.transfer) {
+            if (!creep.memory.source)
+            {
+                creepModules.findSource(creep);
+                creepModules.harvest(creep);
+            }
+            else{
+                creepModules.harvest(creep);
+            }
+            if (creep.store.getUsedCapacity() == creep.store.getCapacity())
+            {
+                creep.memory.transfer = true;
+                creepModules.clearSource(creep);
             }
         }
         else {
@@ -22,6 +33,7 @@ var roleHarvester = {
                     creep.moveTo(targets[0], {visualizePathStyle: {stroke: '#ffffff'}});
                 }
             }
+            if (creep.store.getFreeCapacity() == creep.store.getCapacity()) creep.memory.transfer = false;
         }
 	}
 };

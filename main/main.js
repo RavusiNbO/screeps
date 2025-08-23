@@ -1,6 +1,7 @@
 var roleHarvester = require('role.harvester');
 var roleUpgrader = require('role.upgrader');
 var roleBuilder = require('role.builder');
+var setMemory = require('set.memory')
 
 module.exports.loop = function () {
 
@@ -19,33 +20,37 @@ module.exports.loop = function () {
     //     }
     // }
     
-    for(var name in Memory.creeps) {
-        if(!Game.creeps[name]) {
-            delete Memory.creeps[name];
-            console.log('Clearing non-existing creep memory:', name);
-        }
-    }
+    //if (!Memory.sources.busyness) {Memory.sources = {"busyness" : ""}};
+    setMemory.garbageCollect();
+    setMemory.setRationalHarvest();
 
     var harvesters = _.filter(Game.creeps, (creep) => creep.memory.role == 'harvester');
+    var upgraders = _.filter(Game.creeps, (creep) => creep.memory.role == 'upgrader');
+    var builders = _.filter(Game.creeps, (creep) => creep.memory.role == 'builder');
     console.log('Harvesters: ' + harvesters.length);
+    console.log('Upgraders: ' + upgraders.length);
+    console.log('builders: ' + builders.length);
 
-    if (Game.spawns["Base"].store.getUsedCapacity() >= 200){
-        if(harvesters.length < 2) {
-            var newName = 'Harvester' + Game.time;
-            console.log('Spawning new harvester: ' + newName);
-            Game.spawns['Base'].spawnCreep([WORK,CARRY,MOVE], newName, 
-                {memory: {role: 'harvester'}});
-        }
-        else
-        {
-            var newName = 'Upgrader' + Game.time;
-            console.log('Spawning new upgrader: ' + newName);
-            Game.spawns['Base'].spawnCreep([WORK,CARRY,MOVE], newName, 
-                {memory: {role: 'upgrader'}});
-        }
+    if(harvesters.length < 4) {
+        var newName = "Harvester" + Game.time
+        Game.spawns['Base'].spawnCreep([WORK,WORK,CARRY,CARRY,MOVE,MOVE], newName, 
+            {memory: {role: 'harvester'}});
     }
+    else if (upgraders.length < 3)
+    {
+        var newName = "Harvester" + Game.time
+        Game.spawns['Base'].spawnCreep([WORK,WORK,CARRY,CARRY,MOVE], newName, 
+            {memory: {role: 'upgrader'}});
+    }
+    else if (builders.length < 2 || Game.spawns["Base"].room.find(FIND_CONSTRUCTION_SITES).length > 10)
+    {
+        var newName = "Builder" + Game.time
+        Game.spawns['Base'].spawnCreep([WORK,WORK,CARRY,CARRY,MOVE,MOVE], newName, {memory: {role: 'builder'}})
+    }
+
     if(Game.spawns['Base'].spawning) { 
         var spawningCreep = Game.creeps[Game.spawns['Base'].spawning.name];
+        console.log(`Spawning new ${spawningCreep.memory.role}: ` + Game.spawns['Base'].spawning.name);
         Game.spawns['Base'].room.visual.text(
             '🛠️' + spawningCreep.memory.role,
             Game.spawns['Base'].pos.x + 1, 
